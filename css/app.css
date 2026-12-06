@@ -1,4 +1,6 @@
 :root {
+  /* Solo diseño claro: evita que el modo oscuro forzado del sistema (p. ej. Xiaomi) cambie los colores */
+  color-scheme: only light;
   --bg: #f4f6fa;
   --ink: #1b1f2a;
   --muted: #5b6474;
@@ -15,7 +17,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overscroll-behavior: none; }
-button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: var(--ink); background-color: #eef1f6; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 body { -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
 img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 
@@ -37,6 +39,7 @@ img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
   background: var(--brand);
   color: #fff;
 }
+.topbar .icon-btn { color: #fff; }
 .topbar h1 { flex: 1; margin: 0; font-size: 1.35rem; text-align: center; }
 .icon-btn {
   width: 48px; height: 48px;
@@ -97,6 +100,8 @@ img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 }
 .act span { font-size: 1.35rem; line-height: 1; }
 .act-speak { background: #2b9348; color: #fff; }
+.act span, .tile .label, .chip .label, .quick .label, .pr-word .w { color: var(--ink); }
+.act-speak span { color: #fff; }
 .act:disabled { opacity: .35; }
 
 /* --- Tablero --- */
