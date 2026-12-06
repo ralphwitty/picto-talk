@@ -4,7 +4,9 @@ importScripts('sw-manifest.js'); // define self.ASSETS y self.VERSION
 const CACHE = `pictohabla-${self.VERSION}`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...self.ASSETS])).then(() => self.skipWaiting()));
+  // cache: 'reload' → descargar siempre del servidor, nunca de la caché HTTP (evita mezclar versiones).
+  const requests = ['./', ...self.ASSETS].map((url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

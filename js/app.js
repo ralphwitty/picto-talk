@@ -78,6 +78,23 @@ const built = () => build(sentence, settings);
 // ---------- Render ----------
 // ---------- Actualizaciones ----------
 let updatePending = false;
+let manualUpdate = false;
+let swRegistration = null;
+
+async function checkForUpdate() {
+  if (!swRegistration) { toast('Las actualizaciones no están disponibles aquí'); return; }
+  if (!navigator.onLine) { toast('Sin conexión: conéctate a internet para actualizar'); return; }
+  manualUpdate = true;
+  toast('Buscando actualización…');
+  try {
+    await swRegistration.update();
+    if (swRegistration.installing || swRegistration.waiting) toast('Descargando la versión nueva…');
+    else { manualUpdate = false; toast(`Ya tienes la última versión (${VERSION})`); }
+  } catch {
+    manualUpdate = false;
+    toast('No se ha podido comprobar. Inténtalo más tarde.');
+  }
+}
 function reloadIfIdle() {
   if (!updatePending) return;
   const busy = !isEmpty(sentence) || document.querySelector('dialog[open]');
@@ -344,6 +361,7 @@ form.addEventListener('input', async () => {
   try { await dbPut('settings', settings, 'main'); } catch { /* sin almacenamiento */ }
 });
 
+$('#btn-update').addEventListener('click', checkForUpdate);
 $('#btn-test-voice').addEventListener('click', () => {
   const btn = $('#btn-test-voice');
   btn.classList.add('speaking');
@@ -423,9 +441,11 @@ async function init() {
     // aplica recargando, pero nunca a mitad de una frase ni con una ventana abierta.
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hadController) { updatePending = true; reloadIfIdle(); }
+      if (hadController) { updatePending = true; if (manualUpdate) location.reload(); else reloadIfIdle(); }
     });
-    navigator.serviceWorker.register('sw.js').then((reg) => {
+    // updateViaCache: 'none' → al buscar versiones nuevas, ignorar la caché HTTP de GitHub Pages.
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      swRegistration = reg;
       reg.update().catch(() => {});
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') reg.update().catch(() => {});
