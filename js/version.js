@@ -1,2 +1,2 @@
 // Generado por scripts/gen-sw-manifest.mjs.
-export const VERSION = 'b5eaec3';
+export const VERSION = 'ce166d4';
