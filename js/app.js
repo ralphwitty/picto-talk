@@ -127,7 +127,7 @@ function renderStrip() {
   parts.forEach((p, i) => {
     strip.append(pressable(
       h('button', { class: `chip${i >= prev ? ' new' : ''}`, 'data-i': i, ...colors(p.word.type) },
-        pictoImg(p.word.id, p.text), h('span', { class: 'label' }, p.text)),
+        pictoImg(p.word.id), h('span', { class: 'label' }, p.text)),
       { tap: () => speakChip(i), hold: () => openPractice([p]) },
     ));
   });
@@ -150,7 +150,7 @@ function wordTile(word, catId) {
   const on = word.id === 'no' && sentence.negated;
   return pressable(
     h('button', { class: `tile${on ? ' on' : ''}`, 'data-word': word.id, ...colors(word.type) },
-      pictoImg(word.id, label), h('span', { class: 'label' }, label)),
+      pictoImg(word.id), h('span', { class: 'label' }, label)),
     { tap: () => choose(word, catId), hold: () => openPractice([{ word, text: label }]) },
   );
 }
@@ -159,7 +159,7 @@ function catTile(catId) {
   const c = CAT[catId];
   return pressable(
     h('button', { class: 'tile cat', 'data-cat': catId, ...colors(c.type) },
-      pictoImg(`cat:${catId}`, c.name), h('span', { class: 'label' }, c.name)),
+      pictoImg(`cat:${catId}`), h('span', { class: 'label' }, c.name)),
     { tap: () => { openCat = catId; say(c.name); render(); $('#board').scrollTop = 0; } },
   );
 }
@@ -193,7 +193,7 @@ function renderQuickbar() {
   const bar = $('#quickbar');
   bar.replaceChildren(...wordsIn('rapidas').map((w) => pressable(
     h('button', { class: 'quick', 'data-word': w.id, ...colors(w.type) },
-      pictoImg(w.id, w.text), h('span', { class: 'label' }, w.text)),
+      pictoImg(w.id), h('span', { class: 'label' }, w.text)),
     {
       tap: (ev) => {
         const el = bar.querySelector(`[data-word="${w.id}"]`);
