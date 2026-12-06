@@ -63,7 +63,9 @@ function subjectText(subj, dative) {
 
 /**
  * Construye la frase.
- * @returns {{ parts: {role:string, word:object, text:string}[], text:string }}
+ * Con verbos «ask» (poder) la frase es una pregunta: «¿Puedes encender la luz, por favor?».
+ * En ese caso «yo» y «tú» no se pronuncian (spoken: false), aunque se muestran.
+ * @returns {{ parts: {role:string, word:object, text:string, spoken?:boolean}[], text:string }}
  */
 export function build(st, { patientGender = 'm' } = {}) {
   const parts = [];
@@ -73,7 +75,11 @@ export function build(st, { patientGender = 'm' } = {}) {
   const verb = st.verb;
   const dative = !!verb?.dative;
 
-  if (subj) parts.push({ role: 'subject', word: subj, text: subjectText(subj, dative) });
+  const ask = !!verb?.ask;
+  if (subj) {
+    const silent = ask && (person === '1s' || person === '2s');
+    parts.push({ role: 'subject', word: subj, text: subjectText(subj, dative), ...(silent && { spoken: false }) });
+  }
   if (st.negated) parts.push({ role: 'neg', word: { id: 'no', text: 'no', type: 'neg' }, text: 'no' });
 
   if (verb) {
@@ -101,5 +107,7 @@ export function build(st, { patientGender = 'm' } = {}) {
     parts.push({ role: 'complement', word: c, text });
   }
 
-  return { parts, text: capitalize(joinWords(parts.map((p) => p.text))) };
+  let text = capitalize(joinWords(parts.filter((p) => p.spoken !== false).map((p) => p.text)));
+  if (ask && text) text = `¿${text}${st.action ? ', por favor' : ''}?`;
+  return { parts, text };
 }

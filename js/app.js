@@ -112,7 +112,8 @@ function tileLabel(word, catId) {
   if (word.type === 'noun' || word.type === 'subject') return word.label || word.text;
   const { parts } = build(select(sentence, word, catId), settings);
   const part = parts.find((p) => p.word === word);
-  return part?.text ?? word.label ?? word.text;
+  const text = part?.text ?? word.label ?? word.text;
+  return word.ask ? `¿${text}?` : text;
 }
 
 function wordTile(word, catId) {
@@ -232,6 +233,7 @@ let practiceWords = []; // [{ text, syllables }]
 
 function openPractice(parts) {
   stop();
+  parts = parts.filter((p) => p.spoken !== false);
   $('#pr-pics').replaceChildren(...parts.filter((p) => pictoUrl(p.word.id)).map((p) => pictoImg(p.word.id, p.text)));
   const text = parts.map((p) => p.text).join(' ');
   const first = text.charAt(0).toUpperCase() + text.slice(1);

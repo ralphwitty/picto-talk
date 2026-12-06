@@ -53,6 +53,17 @@ test('pronominales tras modal', () => {
   assert.equal(make(['ella', 'querer', 'acostarse']), 'Ella quiere acostarse');
 });
 
+test('peticiones con poder', () => {
+  assert.equal(make(['tu', 'poder', 'encender', 'luz']), '¿Puedes encender la luz, por favor?');
+  assert.equal(make(['tu', 'poder', 'apagar', 'tele@aparatos']), '¿Puedes apagar la tele, por favor?');
+  assert.equal(make(['tu', 'poder', 'cerrar', 'persiana@aberturas']), '¿Puedes cerrar la persiana, por favor?');
+  assert.equal(make(['tu', 'poder', 'bajar', 'volumen']), '¿Puedes bajar el volumen, por favor?');
+  assert.equal(make(['yo', 'poder', 'ir', 'bano']), '¿Puedo ir al baño, por favor?');
+  assert.equal(make(['hija', 'poder', 'abrir', 'ventana']), '¿Mi hija puede abrir la ventana, por favor?');
+  assert.equal(make(['tu', 'poder']), '¿Puedes?');
+  assert.equal(make(['yo', 'querer', 'apagar', 'luz']), 'Yo quiero apagar la luz');
+});
+
 test('pasos', () => {
   let st = emptySentence();
   assert.equal(currentStep(st).step, 'subject');

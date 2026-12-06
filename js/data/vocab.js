@@ -12,7 +12,8 @@
 // Sujetos:  person (1s 2s 3s 1p 2p 3p), gender (m | f)
 // Verbos:   inf (infinitivo), tail (complemento fijo: «lavarse los dientes»),
 //           comps (categorías de complemento), modal (admite acciones),
-//           dative («me duele»), prep (preposición ante lugares), personPrep
+//           dative («me duele»), prep (preposición ante lugares), personPrep,
+//           ask (forma pregunta: «¿Puedes encender la luz, por favor?»)
 // Adjetivos: inv (invariable: «bien», «mal»)
 // Frases rápidas: say (lo que se dice)
 
@@ -38,6 +39,9 @@ export const CATEGORIES = [
   { id: 'sensaciones', name: 'Sensaciones', type: 'noun', kw: 'sensación' },
   { id: 'estados', name: 'Cómo estoy', type: 'adj', picto: 11476 },
   { id: 'ocio', name: 'Ocio', type: 'noun', kw: 'ocio' },
+  { id: 'aparatos', name: 'Aparatos', type: 'noun', picto: 26182 },
+  { id: 'aberturas', name: 'Ventanas y puertas', type: 'noun', kw: 'ventana' },
+  { id: 'ajustar', name: 'Subir y bajar', type: 'noun', picto: 6218 },
   { id: 'rapidas', name: 'Frases rápidas', type: 'social' },
 ];
 
@@ -76,6 +80,8 @@ export const WORDS = [
     modal: true, comps: ['acciones', 'objetos', 'personas'] },
   { id: 'doler', text: 'doler', label: 'me duele', type: 'verb', cats: ['verbos'], inf: 'doler',
     dative: true, comps: ['cuerpo'], kw: 'dolor' },
+  { id: 'poder', text: 'poder', label: '¿puedes…?', type: 'verb', cats: ['verbos'], inf: 'poder',
+    modal: true, ask: true, comps: ['acciones'], kw: 'poder' },
   { id: 'tener', text: 'tener', label: 'tengo', type: 'verb', cats: ['verbos'], inf: 'tener',
     comps: ['sensaciones'] },
   { id: 'estar', text: 'estar', label: 'estoy', type: 'verb', cats: ['verbos'], inf: 'estar',
@@ -103,6 +109,12 @@ export const WORDS = [
   { id: 'pasear', text: 'pasear', type: 'verb', cats: ['acciones'], inf: 'pasear' },
   { id: 'salir', text: 'salir', type: 'verb', cats: ['acciones'], inf: 'salir' },
   { id: 'leer', text: 'leer', type: 'verb', cats: ['acciones'], inf: 'leer' },
+  { id: 'encender', text: 'encender', type: 'verb', cats: ['acciones'], inf: 'encender', comps: ['aparatos'], picto: 8103 },
+  { id: 'apagar', text: 'apagar', type: 'verb', cats: ['acciones'], inf: 'apagar', comps: ['aparatos'], picto: 8027 },
+  { id: 'abrir', text: 'abrir', type: 'verb', cats: ['acciones'], inf: 'abrir', comps: ['aberturas'], picto: 11162 },
+  { id: 'cerrar', text: 'cerrar', type: 'verb', cats: ['acciones'], inf: 'cerrar', comps: ['aberturas'], picto: 11212 },
+  { id: 'subir', text: 'subir', type: 'verb', cats: ['acciones'], inf: 'subir', comps: ['ajustar'] },
+  { id: 'bajar', text: 'bajar', type: 'verb', cats: ['acciones'], inf: 'bajar', comps: ['ajustar'] },
   { id: 'escuchar_musica', text: 'escuchar música', type: 'verb', cats: ['acciones'], inf: 'escuchar',
     tail: 'música', kw: 'escuchar música' },
 
@@ -148,7 +160,7 @@ export const WORDS = [
   // --- Lugares (con «ir»: «al baño», «a casa») ---
   n('lugares', 'bano', 'el baño', { kw: 'baño' }),
   n('lugares', 'casa', 'casa'),
-  n('lugares', 'cama', 'la cama', { kw: 'cama' }),
+  { ...n('lugares', 'cama', 'la cama', { kw: 'cama' }), cats: ['lugares', 'ajustar'] },
   n('lugares', 'calle', 'la calle', { kw: 'calle' }),
   n('lugares', 'parque', 'el parque', { kw: 'parque' }),
   n('lugares', 'cocina', 'la cocina', { kw: 'cocina' }),
@@ -194,11 +206,27 @@ export const WORDS = [
   a('preocupado', 'preocupado'),
 
   // --- Ocio (con «ver») ---
-  n('ocio', 'tele', 'la tele', { kw: 'televisión' }),
+  { ...n('ocio', 'tele', 'la tele', { kw: 'televisión' }), cats: ['ocio', 'aparatos'] },
   n('ocio', 'pelicula', 'una película', { kw: 'película' }),
   n('ocio', 'futbol', 'el fútbol', { kw: 'fútbol' }),
   n('ocio', 'fotos', 'las fotos', { kw: 'fotografía' }),
   n('ocio', 'noticias', 'las noticias', { kw: 'noticias' }),
+
+  // --- Aparatos (con «encender» / «apagar») ---
+  n('aparatos', 'luz', 'la luz', { kw: 'luz' }),
+  n('aparatos', 'radio', 'la radio', { picto: 11354 }),
+  { ...n('aparatos', 'calefaccion', 'la calefacción', { kw: 'calefacción' }), cats: ['aparatos', 'ajustar'] },
+  n('aparatos', 'aire', 'el aire acondicionado', { label: 'el aire', kw: 'aire acondicionado' }),
+  n('aparatos', 'ventilador', 'el ventilador', { kw: 'ventilador' }),
+
+  // --- Ventanas y puertas (con «abrir» / «cerrar») ---
+  n('aberturas', 'ventana', 'la ventana', { kw: 'ventana' }),
+  n('aberturas', 'puerta', 'la puerta', { kw: 'puerta' }),
+  { ...n('aberturas', 'persiana', 'la persiana', { kw: 'persiana' }), cats: ['aberturas', 'ajustar'] },
+  n('aberturas', 'cortinas', 'las cortinas', { kw: 'cortina' }),
+
+  // --- Subir y bajar ---
+  n('ajustar', 'volumen', 'el volumen', { kw: 'volumen' }),
 
   // --- Frases rápidas ---
   { id: 'q_si', text: 'Sí', say: 'Sí', type: 'social', cats: ['rapidas'], kw: 'sí' },

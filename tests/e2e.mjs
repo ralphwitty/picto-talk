@@ -81,6 +81,18 @@ try {
   await word('estar');
   assert.equal(await page.textContent('#board [data-word="cansado"] .label'), 'cansada');
 
+  // Petición: «¿Puedes encender la luz, por favor?»
+  await tap('#btn-clear');
+  await word('tu');
+  assert.equal(await page.textContent('#board [data-word="poder"] .label'), '¿puedes?');
+  await word('poder');
+  await word('encender');
+  await shot('8-aparatos');
+  await word('luz');
+  await page.waitForTimeout(500);
+  assert.ok((await page.evaluate(() => window.__spoken)).includes('¿Puedes encender la luz, por favor?'));
+  await shot('9-peticion');
+
   // Frase rápida
   await page.waitForTimeout(300);
   await page.evaluate(() => { window.__spoken = []; });

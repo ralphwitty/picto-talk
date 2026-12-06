@@ -45,14 +45,17 @@ pulsando pictogramas o fotos, escucharlas con síntesis de voz y practicar su re
 4. Concordancia de género y número de adjetivos con *estar*: «Estoy cansado / cansada».
    El sexo del paciente es configurable.
 5. Preposiciones y contracciones: «voy **al** baño», «llamar **a** mi hija».
+6. Peticiones con *poder* en forma de pregunta: «¿Puedes encender la luz, por favor?»,
+   «¿Puedo ir al baño, por favor?» («yo»/«tú» se muestran pero no se pronuncian).
 
 ### RF3 — Frases rápidas
 Barra fija y siempre visible con frases de un toque (por defecto: *Sí*, *No*, *Ayuda*,
 *Baño*, *Dolor*, *Gracias*). Configurable por el cuidador.
 
 ### RF4 — Vocabulario
-1. Set inicial de ~120 palabras en categorías: personas, verbos, acciones, comida, bebida,
-   cosas, lugares, cuerpo, sensaciones, estados y ocio.
+1. Set inicial de ~140 palabras en categorías: personas, verbos, acciones, comida, bebida,
+   cosas, lugares, cuerpo, sensaciones, estados, ocio, aparatos (encender/apagar),
+   ventanas y puertas (abrir/cerrar) y subir/bajar.
 2. Pictogramas **ARASAAC** incluidos en la app (funcionan sin conexión).
 3. **Código de colores** por tipo de palabra (clave Fitzgerald):
    personas amarillo, verbos verde, nombres naranja, adjetivos azul, social rosa.
