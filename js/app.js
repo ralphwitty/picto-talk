@@ -281,7 +281,9 @@ function fillVoices() {
   sel.replaceChildren(...voices.map((v) =>
     h('option', { value: v.voiceURI, selected: v.voiceURI === settings.voiceURI }, `${v.name} (${v.lang})${v.localService ? '' : ' · en línea'}`)));
   $('#voice-hint').textContent = voices.length
-    ? 'Para una voz masculina en Android: Ajustes del móvil → Accesibilidad → Texto a voz → Google → Español (España).'
+    ? (/iPhone|iPad/.test(navigator.userAgent)
+      ? 'Voz masculina de España: «Jorge». Para mejor calidad: Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español (España) → Jorge (mejorada).'
+      : 'Para una voz masculina en Android: Ajustes del móvil → Accesibilidad → Texto a voz → Google → Español (España).')
     : ttsAvailable() ? 'No hay voces en español instaladas en este dispositivo.' : 'Este navegador no tiene síntesis de voz.';
 }
 

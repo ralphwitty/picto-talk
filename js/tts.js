@@ -18,10 +18,28 @@ export function spanishVoices() {
       b.localService - a.localService);
 }
 
+// Voces de fantasía de iOS/macOS que no deben elegirse por defecto.
+const NOVELTY = /eddy|flo|grandma|grandpa|rocko|reed|sandy|shelley|abuel|bells|bubbles|jester|organ|whisper|zarvox|trinoids|superstar|boing|bad news|good news|wobble|cellos/i;
+// Voces masculinas de España conocidas (iOS: Jorge; Google: x-eed, x-eee…).
+const MALE_ES = /jorge|pablo|álvaro|alvaro|enrique|male|hombre|x-eed|x-eee/i;
+
 function pickVoice() {
   const voices = spanishVoices();
-  voice = voices.find((v) => v.voiceURI === opts.voiceURI) || voices[0] || null;
+  const isEs = (v) => v.lang.toLowerCase().replace('_', '-') === 'es-es';
+  const quality = (v) => (/premium|mejorad|enhanced/i.test(v.name) ? 1 : 0);
+  const ranked = voices.filter((v) => !NOVELTY.test(v.name))
+    .sort((a, b) => isEs(b) - isEs(a) || MALE_ES.test(b.name) - MALE_ES.test(a.name) || quality(b) - quality(a));
+  voice = voices.find((v) => v.voiceURI === opts.voiceURI) || ranked[0] || voices[0] || null;
 }
+
+// iOS solo permite hablar si la primera locución nace de un toque: se «desbloquea» al primer toque.
+function unlock() {
+  if (!synth) return;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  synth.speak(u);
+}
+if (synth && globalThis.document) document.addEventListener('click', unlock, { once: true, capture: true });
 
 export function configureTTS(newOpts) {
   opts = { ...opts, ...newOpts };
@@ -78,7 +96,9 @@ export async function say(items, { slow = false, rate, gap = 0, onItem } = {}) {
   const myRun = run;
   const r = rate ?? (slow ? opts.slowRate ?? 0.55 : opts.rate);
   const list = Array.isArray(items) ? items : [items];
-  await wait(30); // Chrome Android necesita un respiro tras cancel()
+  // Chrome Android necesita un respiro tras cancel(); en iOS hablar sin esperar
+  // mantiene la locución dentro del gesto del usuario.
+  if (synth?.speaking || synth?.pending) await wait(30);
   for (let i = 0; i < list.length; i++) {
     if (myRun !== run) return false;
     const it = typeof list[i] === 'string' ? { text: list[i] } : list[i];

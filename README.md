@@ -21,6 +21,15 @@ tras un ictus. Permite formar frases pulsando dibujos, oírlas con voz y practic
 2. Menú ⋮ → **Instalar aplicación** (o «Añadir a pantalla de inicio»).
 3. A partir de ahí funciona **sin conexión**.
 
+### En iPhone o iPad (para pruebas)
+
+1. Abrir la dirección en **Safari** (otros navegadores de iOS no permiten instalar).
+2. Botón **Compartir** → **Añadir a pantalla de inicio**.
+3. Voz: Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español (España) →
+   **Jorge** (descargar la versión «mejorada»). En PictoHabla → Ajustes, elegir Jorge.
+
+### Voz en Android
+
 **Voz masculina de España, sin conexión:** Ajustes del móvil → Accesibilidad → Texto a voz →
 Motor de Google → ⚙︎ → Instalar datos de voz → Español (España) → elegir una voz masculina y
 descargarla. Después, en PictoHabla → Ajustes → «Probar voz».
