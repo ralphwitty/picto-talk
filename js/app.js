@@ -31,13 +31,24 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/** Toque corto → tap; pulsación larga → hold. */
-function pressable(el, { tap, hold, holdMs = 650 }) {
-  let timer, held = false;
-  const cancel = () => clearTimeout(timer);
-  el.addEventListener('pointerdown', () => {
+/** Toque corto → tap; pulsación larga → hold.
+ *  La pulsación larga se cancela si el dedo se mueve (scroll) o la pantalla se desplaza. */
+const pendingHolds = new Set();
+const cancelAllHolds = () => { pendingHolds.forEach((fn) => fn()); pendingHolds.clear(); };
+document.addEventListener('scroll', cancelAllHolds, { capture: true, passive: true });
+
+function pressable(el, { tap, hold, holdMs = 700 }) {
+  let timer, held = false, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(timer); pendingHolds.delete(cancel); };
+  el.addEventListener('pointerdown', (e) => {
     held = false;
-    if (hold) timer = setTimeout(() => { held = true; hold(); }, holdMs);
+    x0 = e.clientX; y0 = e.clientY;
+    if (!hold) return;
+    timer = setTimeout(() => { pendingHolds.delete(cancel); held = true; hold(); }, holdMs);
+    pendingHolds.add(cancel);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel();
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, cancel));
   el.addEventListener('contextmenu', (e) => e.preventDefault());

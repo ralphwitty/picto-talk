@@ -7,8 +7,10 @@
   --brand: #1d3557;
   --card: #fff;
   --radius: 16px;
-  --tile: 104px;
-  --picto: 68px;
+  /* Ancho mínimo de un botón: 92 px ≈ 2,4 cm. Caben 3 por fila desde 300 px de pantalla;
+     en pantallas más estrechas pasan a 2 en vez de encogerse más. */
+  --tile: 92px;
+  --picto: clamp(56px, 17vw, 68px);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -107,21 +109,22 @@ img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 /* --- Tablero --- */
 .board {
   flex: 1; overflow-y: auto;
-  padding: 10px 8px 16px;
+  padding: 8px 6px 16px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
   grid-auto-rows: max-content;
-  gap: 8px;
+  gap: 6px;
   align-content: start;
 }
 .tile {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: calc(var(--tile) + 8px);
-  padding: 8px 4px;
+  min-height: calc(var(--picto) + 48px);
+  padding: 8px 2px;
   border: 4px solid var(--c); border-radius: var(--radius);
   background: var(--t);
-  font-size: 1.05rem; font-weight: 600; line-height: 1.15; text-align: center;
+  font-size: clamp(.9rem, 4.2vw, 1.05rem); font-weight: 600; line-height: 1.15; text-align: center;
+  overflow-wrap: anywhere;
   transition: transform .08s;
 }
 /* Señal de pulsación en todos los botones (iOS no aplica :active por defecto) */
@@ -147,14 +150,14 @@ button:active, button.pressed { transform: scale(.94); filter: brightness(.85); 
 
 /* --- Frases rápidas --- */
 .quickbar {
-  display: flex; gap: 6px;
+  display: flex; gap: 4px;
   padding: 6px 6px max(6px, env(safe-area-inset-bottom));
   overflow-x: auto;
   background: var(--card);
   box-shadow: 0 -2px 6px rgba(0, 0, 0, .08);
 }
 .quick {
-  flex: 1 1 0; min-width: 52px;
+  flex: 1 1 0; min-width: 48px;
   display: flex; flex-direction: column; align-items: center;
   padding: 4px 2px; border: 3px solid var(--c); border-radius: 12px; background: var(--t);
   font-size: .8rem; font-weight: 700; white-space: nowrap;
