@@ -34,6 +34,14 @@ tras un ictus. Permite formar frases pulsando dibujos, oírlas con voz y practic
 Motor de Google → ⚙︎ → Instalar datos de voz → Español (España) → elegir una voz masculina y
 descargarla. Después, en PictoHabla → Ajustes → «Probar voz».
 
+### Si no suena la voz en Android
+
+En **Ajustes de PictoHabla** (⚙︎ 3 s) → «Probar voz», la línea gris indica cuántas voces ve el navegador.
+Si pone **«0 voces (de 0)»**, el navegador no tiene acceso al motor de voz del sistema. Pasa en algunos
+**Xiaomi** con Chrome aunque la voz funcione en los ajustes del móvil. Solución: usar **Firefox**, que sí
+accede a las voces: abrir la dirección en Firefox → menú ⋮ → *Instalar* / *Añadir a pantalla de inicio*.
+Página de prueba independiente: https://mdn.github.io/dom-examples/web-speech-api/speak-easy-synthesis/
+
 ## Desarrollo
 
 Sin dependencias ni compilación: HTML, CSS y JavaScript (módulos ES).
