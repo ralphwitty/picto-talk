@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d3557">
+  <meta name="description" content="Comunicación con pictogramas para personas con afasia">
+  <title>PictoHabla</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="btn-back" class="icon-btn" aria-label="Atrás">←</button>
+      <h1 id="step-title">¿Quién?</h1>
+      <button id="btn-settings" class="icon-btn hold-btn" aria-label="Ajustes del cuidador (mantener pulsado)">⚙︎</button>
+    </header>
+
+    <section class="sentence" aria-label="Frase">
+      <div id="strip" class="strip" aria-live="polite"></div>
+      <div class="sentence-actions">
+        <button id="btn-speak" class="act act-speak"><span>🔊</span>Decir</button>
+        <button id="btn-slow" class="act"><span>🐢</span>Despacio</button>
+        <button id="btn-practice" class="act"><span>🔁</span>Practicar</button>
+        <button id="btn-undo" class="act"><span>⌫</span>Borrar</button>
+        <button id="btn-clear" class="act"><span>✕</span>Nueva</button>
+      </div>
+    </section>
+
+    <main id="board" class="board"></main>
+
+    <footer id="quickbar" class="quickbar" aria-label="Frases rápidas"></footer>
+  </div>
+
+  <dialog id="practice" class="sheet">
+    <div class="sheet-head">
+      <h2>Escucha y repite</h2>
+      <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div id="pr-pics" class="pr-pics"></div>
+    <div id="pr-words" class="pr-words"></div>
+    <div class="pr-buttons">
+      <button data-mode="normal"><span>🔊</span>Escuchar</button>
+      <button data-mode="slow"><span>🐢</span>Despacio</button>
+      <button data-mode="words"><span>👉</span>Palabra a palabra</button>
+      <button data-mode="syllables"><span>🧩</span>Sílaba a sílaba</button>
+    </div>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <div class="sheet-head">
+      <h2>Ajustes</h2>
+      <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <form id="settings-form" class="settings" onsubmit="return false">
+      <label>Voz
+        <select name="voiceURI"></select>
+      </label>
+      <p class="hint" id="voice-hint"></p>
+      <label>Velocidad normal <output name="rateOut"></output>
+        <input type="range" name="rate" min="0.5" max="1.3" step="0.05">
+      </label>
+      <label>Velocidad despacio <output name="slowRateOut"></output>
+        <input type="range" name="slowRate" min="0.3" max="0.9" step="0.05">
+      </label>
+      <button type="button" id="btn-test-voice">🔊 Probar voz</button>
+      <fieldset>
+        <legend>El paciente es</legend>
+        <label class="inline"><input type="radio" name="patientGender" value="m"> hombre («estoy cansado»)</label>
+        <label class="inline"><input type="radio" name="patientGender" value="f"> mujer («estoy cansada»)</label>
+      </fieldset>
+      <label class="inline"><input type="checkbox" name="showLabels"> Mostrar texto bajo los dibujos</label>
+      <details>
+        <summary>Acerca de</summary>
+        <p>PictoHabla — comunicación con pictogramas. Todos los datos se guardan solo en este móvil.</p>
+        <p class="credits">Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido
+          creados por Sergio Palao para <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>,
+          que los distribuye bajo Licencia Creative Commons BY-NC-SA.</p>
+      </details>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

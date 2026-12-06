@@ -1,2 +1,47 @@
-# picto-talk
-App for communication for patients with aphasia
+# PictoHabla
+
+Aplicación de comunicación con pictogramas para una persona con **afasia y apraxia del habla**
+tras un ictus. Permite formar frases pulsando dibujos, oírlas con voz y practicar su repetición.
+
+- 📄 [Requisitos](docs/REQUISITOS.md) · 🗺️ [Plan de desarrollo](docs/PLAN.md)
+
+## Cómo se usa
+
+1. **¿Quién?** → **¿Qué pasa?** → **¿Qué?**: la app guía la frase paso a paso y solo muestra lo que encaja
+   («Yo» → «quiero» → «ir» → «al baño»). Cada palabra suena al tocarla y la frase entera al terminar.
+2. El botón **no** del segundo paso niega la frase («Yo no quiero café»).
+3. **Frases rápidas** (abajo): Sí, No, Ayuda, Baño, Dolor, Gracias con un solo toque.
+4. **Practicar**: escuchar normal o despacio, palabra a palabra o sílaba a sílaba, con resaltado.
+   Mantener pulsado cualquier dibujo abre la práctica de esa palabra.
+5. **Ajustes** (cuidador): mantener pulsado ⚙︎ durante 3 segundos.
+
+## Instalar en el móvil Android
+
+1. Abrir la dirección de la app en **Chrome** (GitHub Pages: `https://<usuario>.github.io/picto-talk/`).
+2. Menú ⋮ → **Instalar aplicación** (o «Añadir a pantalla de inicio»).
+3. A partir de ahí funciona **sin conexión**.
+
+**Voz masculina de España, sin conexión:** Ajustes del móvil → Accesibilidad → Texto a voz →
+Motor de Google → ⚙︎ → Instalar datos de voz → Español (España) → elegir una voz masculina y
+descargarla. Después, en PictoHabla → Ajustes → «Probar voz».
+
+## Desarrollo
+
+Sin dependencias ni compilación: HTML, CSS y JavaScript (módulos ES).
+
+```bash
+npm run serve        # servidor local en http://localhost:8080
+npm test             # tests unitarios (gramática, sílabas, frases)
+npm run test:e2e     # prueba de interfaz en un Android simulado (Playwright)
+npm run pictos       # descarga los pictogramas ARASAAC que falten del vocabulario
+npm run build        # regenera sw-manifest.js (ejecutar tras cambiar ficheros)
+```
+
+El vocabulario está en [`js/data/vocab.js`](js/data/vocab.js). Para añadir una palabra, añádela allí,
+ejecuta `npm run pictos` y `npm run build`.
+
+## Licencias
+
+Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por
+Sergio Palao para [ARASAAC](https://arasaac.org), que los distribuye bajo Licencia
+Creative Commons BY-NC-SA. Uso personal, no comercial.

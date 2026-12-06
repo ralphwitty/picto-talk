@@ -1,0 +1,1 @@
+{"name":"picto-talk","private":true,"type":"module","scripts":{"pictos":"NODE_USE_ENV_PROXY=1 node scripts/fetch-pictos.mjs","build":"node scripts/gen-sw-manifest.mjs","test":"node --test tests/unit/*.test.mjs","test:e2e":"node tests/e2e.mjs","serve":"python3 -m http.server 8080"}}
