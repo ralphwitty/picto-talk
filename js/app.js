@@ -307,8 +307,9 @@ function fillVoices() {
 
 function updateVoiceStatus() {
   const n = spanishVoices().length;
-  $('#voice-status').textContent = `${n} voces en español detectadas · ` +
-    (status.lastError ? `último error: ${status.lastError}` : status.spoken ? 'la voz funciona' : 'aún no ha sonado');
+  const total = globalThis.speechSynthesis?.getVoices().length ?? 0;
+  $('#voice-status').textContent = `${n} voces en español (de ${total}) · ` +
+    (status.lastError ? `error: ${status.lastError}` : status.spoken ? 'la voz arranca correctamente' : 'aún no ha sonado');
 }
 
 function fillSettingsForm() {

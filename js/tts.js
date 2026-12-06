@@ -81,9 +81,13 @@ function speakOne(text, rate, myRun) {
     u.rate = rate;
     alive.add(u);
     // Algunos navegadores no disparan «end»: tiempo máximo de seguridad.
-    const timer = setTimeout(() => done(), 1500 + (text.length * 140) / rate);
+    let started = false;
+    const timer = setTimeout(() => {
+      if (!started && myRun === run) status.lastError = 'el motor de voz no responde';
+      done();
+    }, 1500 + (text.length * 140) / rate);
     function done() { clearTimeout(timer); alive.delete(u); resolve(); }
-    u.onstart = () => { status.spoken++; status.lastError = null; };
+    u.onstart = () => { started = true; status.spoken++; status.lastError = null; };
     u.onend = done;
     u.onerror = (e) => {
       if (e.error !== 'interrupted' && e.error !== 'canceled') status.lastError = e.error || 'desconocido';
