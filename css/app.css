@@ -183,6 +183,8 @@ img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 .settings select, .settings input[type=range] { width: 100%; min-height: 40px; font: inherit; }
 .settings fieldset { border: 1px solid #d8dde6; border-radius: 12px; display: grid; gap: 6px; }
 .settings button { min-height: 48px; border: 0; border-radius: 12px; background: #eef1f6; font-weight: 600; }
+#btn-test-voice { background: #2b9348; color: #fff; font-size: 1.1rem; }
+.settings .version { margin: 0; font-size: .8rem; color: var(--muted); text-align: center; }
 .settings .hint { margin: -8px 0 0; font-size: .85rem; color: var(--muted); }
 .settings .credits { font-size: .85rem; color: var(--muted); }
 

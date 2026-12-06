@@ -4,6 +4,7 @@ import { emptySentence, currentStep, select, undo, build, STEP_TITLES, isEmpty }
 import { syllabify } from './syllables.js';
 import { say, stop, configureTTS, spanishVoices, ttsAvailable, isIOS, status } from './tts.js';
 import { dbGet, dbPut } from './db.js';
+import { VERSION } from './version.js';
 
 // ---------- Utilidades ----------
 const $ = (sel) => document.querySelector(sel);
@@ -297,6 +298,7 @@ function updateVoiceStatus() {
 }
 
 function fillSettingsForm() {
+  $('#app-version').textContent = `Versión ${VERSION}`;
   fillVoices();
   form.elements.rate.value = settings.rate;
   form.elements.slowRate.value = settings.slowRate;
