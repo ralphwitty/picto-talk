@@ -37,3 +37,4 @@ export const dbGet = (store, key) => run(store, 'readonly', (s) => s.get(key));
 export const dbGetAll = (store) => run(store, 'readonly', (s) => s.getAll());
 export const dbPut = (store, value, key) => run(store, 'readwrite', (s) => s.put(value, key));
 export const dbDelete = (store, key) => run(store, 'readwrite', (s) => s.delete(key));
+export const dbKeys = (store) => run(store, 'readonly', (s) => s.getAllKeys());

@@ -22,6 +22,7 @@
     <header class="topbar">
       <button id="btn-back" class="icon-btn" aria-label="Atrás">←</button>
       <h1 id="step-title">¿Quién?</h1>
+      <button id="btn-done" class="icon-btn done-btn" aria-label="Terminar de editar">✓</button>
       <button id="btn-settings" class="icon-btn hold-btn" aria-label="Ajustes del cuidador (mantener pulsado)">⚙︎</button>
     </header>
 
@@ -81,6 +82,17 @@
         <label class="inline"><input type="radio" name="patientGender" value="f"> mujer («estoy cansada»)</label>
       </fieldset>
       <label class="inline"><input type="checkbox" name="showLabels"> Mostrar texto bajo los dibujos</label>
+      <fieldset class="vocab">
+        <legend>Vocabulario</legend>
+        <button type="button" id="btn-edit-vocab" class="primary">✏️ Editar palabras, fotos y voces</button>
+        <p class="hint" id="vocab-summary"></p>
+        <div class="row2">
+          <button type="button" id="btn-export">⬇️ Guardar copia</button>
+          <button type="button" id="btn-import">⬆️ Restaurar copia</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <p class="hint">La copia incluye palabras, fotos, grabaciones y ajustes. Guárdala fuera del móvil (correo, Drive…) por si se pierde o cambias de móvil.</p>
+      </fieldset>
       <details>
         <summary>Acerca de</summary>
         <p>PictoHabla — comunicación con pictogramas. Todos los datos se guardan solo en este móvil.</p>
@@ -91,6 +103,14 @@
       <button type="button" id="btn-update">🔄 Buscar actualización</button>
       <p class="version" id="app-version"></p>
     </form>
+  </dialog>
+
+  <dialog id="editor" class="sheet">
+    <div class="sheet-head">
+      <h2 id="editor-title">Cambiar palabra</h2>
+      <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div id="editor-body" class="editor"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status"></div>

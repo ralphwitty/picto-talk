@@ -1,5 +1,5 @@
 // Generado por scripts/gen-sw-manifest.mjs — no editar a mano.
-self.VERSION = '297802d';
+self.VERSION = '67594e8';
 self.ASSETS = [
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
@@ -156,13 +156,18 @@ self.ASSETS = [
   "css/app.css",
   "index.html",
   "js/app.js",
+  "js/custom.js",
   "js/data/pictos.js",
   "js/data/vocab.js",
   "js/db.js",
+  "js/editor.js",
   "js/grammar.js",
+  "js/media.js",
   "js/sentence.js",
+  "js/store.js",
   "js/syllables.js",
   "js/tts.js",
+  "js/ui.js",
   "js/version.js",
   "manifest.webmanifest"
 ];

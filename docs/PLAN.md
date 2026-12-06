@@ -11,6 +11,11 @@ js/grammar.js         Conjugación, concordancia, contracciones (lógica pura, c
 js/syllables.js       Separación silábica del español (lógica pura, con tests)
 js/tts.js             Síntesis de voz y reproducción de grabaciones
 js/db.js              Envoltorio de IndexedDB
+js/custom.js          Personalizaciones del cuidador sobre el vocabulario (lógica pura, con tests)
+js/store.js           Vocabulario efectivo, fotos/grabaciones y copia de seguridad
+js/editor.js          Modo cuidador: edición de palabras y categorías
+js/media.js           Fotos, grabación de voz y búsqueda en ARASAAC
+js/ui.js              Utilidades de interfaz
 js/data/vocab.js      Vocabulario por defecto (editable a mano)
 js/data/pictos.js     Mapa palabra → pictograma ARASAAC (generado)
 assets/pictos/        Pictogramas ARASAAC descargados (generados)
@@ -28,7 +33,7 @@ Sin frameworks ni compilación: se sirve tal cual desde GitHub Pages.
 |---|---|---|
 | 1. Base | Estructura PWA, offline, voz, pantalla de construir frases | ✅ |
 | 2. Contenido | Vocabulario inicial con ARASAAC, gramática (conjugación, dativo, concordancia), frases rápidas, práctica por sílabas | ✅ |
-| 3. Modo cuidador | Edición de palabras/categorías, fotos, grabaciones, frases rápidas, exportar/importar | ⏳ |
+| 3. Modo cuidador | Edición de palabras/categorías, fotos, grabaciones, frases rápidas, exportar/importar | ✅ |
 | 4. Práctica | Ejercicios guiados, historial y frases frecuentes | ⏳ |
 | 5. Ajustes finales | Pruebas en el móvil real con el paciente y ajustes de vocabulario y diseño | ⏳ |
 

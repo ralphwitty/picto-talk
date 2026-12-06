@@ -1,60 +1,12 @@
-import { WORDS, CATEGORIES, TYPES } from './data/vocab.js';
-import { PICTOS } from './data/pictos.js';
 import { emptySentence, currentStep, select, undo, build, STEP_TITLES, isEmpty } from './sentence.js';
 import { syllabify } from './syllables.js';
 import { say, stop, configureTTS, spanishVoices, ttsAvailable, isIOS, status } from './tts.js';
 import { dbGet, dbPut } from './db.js';
 import { VERSION } from './version.js';
-
-// ---------- Utilidades ----------
-const $ = (sel) => document.querySelector(sel);
-
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'class') el.className = v;
-    else if (k === 'style') Object.assign(el.style, v);
-    else if (k.startsWith('--')) el.style.setProperty(k, v);
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (v !== undefined && v !== null && v !== false) el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of children.flat()) if (c != null && c !== false) el.append(c);
-  return el;
-}
-
-let toastTimer;
-function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-/** Toque corto → tap; pulsación larga → hold.
- *  La pulsación larga se cancela si el dedo se mueve (scroll) o la pantalla se desplaza. */
-const pendingHolds = new Set();
-const cancelAllHolds = () => { pendingHolds.forEach((fn) => fn()); pendingHolds.clear(); };
-document.addEventListener('scroll', cancelAllHolds, { capture: true, passive: true });
-
-function pressable(el, { tap, hold, holdMs = 700 }) {
-  let timer, held = false, x0 = 0, y0 = 0;
-  const cancel = () => { clearTimeout(timer); pendingHolds.delete(cancel); };
-  el.addEventListener('pointerdown', (e) => {
-    held = false;
-    x0 = e.clientX; y0 = e.clientY;
-    if (!hold) return;
-    timer = setTimeout(() => { pendingHolds.delete(cancel); held = true; hold(); }, holdMs);
-    pendingHolds.add(cancel);
-  });
-  el.addEventListener('pointermove', (e) => {
-    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel();
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, cancel));
-  el.addEventListener('contextmenu', (e) => e.preventDefault());
-  el.addEventListener('click', () => { if (held) { held = false; return; } tap?.(); });
-  return el;
-}
+import { $, h, toast, pressable, colors, img } from './ui.js';
+import * as store from './store.js';
+import { recordingFor } from './custom.js';
+import { edit, setupEditor, enterEdit, exitEdit, editBack, editTitle, renderEditBoard } from './editor.js';
 
 // Evita que un doble toque accidental sobre el mismo botón cuente dos veces.
 let lastChoice = { id: null, at: 0 };
@@ -69,15 +21,25 @@ function debounced(id) {
 const DEFAULT_SETTINGS = { voiceURI: null, rate: 0.9, slowRate: 0.55, patientGender: 'm', showLabels: true, voiceVersion: 2 };
 let settings = { ...DEFAULT_SETTINGS };
 
-const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
-const wordsIn = (catId) => WORDS.filter((w) => w.cats.includes(catId) && !w.hidden);
-const NEG = WORDS.find((w) => w.id === 'no');
-const pictoUrl = (key) => (PICTOS[key] ? `assets/pictos/${PICTOS[key]}.png` : null);
-const colors = (type) => ({ '--c': TYPES[type]?.color ?? '#999', '--t': TYPES[type]?.tint ?? '#fff' });
+const pictoImg = (word) => img(store.imageUrl(word));
+const catImg = (cat) => img(store.imageUrl(cat, `cat:${cat.id}`));
 
-function pictoImg(key, alt = '') {
-  const url = pictoUrl(key);
-  return url ? h('img', { src: url, alt, loading: 'lazy' }) : h('span', { class: 'noimg' }, '🖼️');
+/** Qué decir para un texto de una palabra: su grabación si la hay, si no la voz del móvil. */
+const voiced = (word, text) => {
+  const id = recordingFor(word, text);
+  return id && store.mediaUrl(id) ? { text, audio: store.mediaUrl(id) } : text;
+};
+
+/** Paso actual sin las categorías escondidas por el cuidador. */
+function stepNow(st = sentence) {
+  const step = currentStep(st);
+  let cats = step.cats.filter((c) => store.category(c) && !store.category(c).hidden);
+  if (store.getCustom().catOrder?.length) {
+    const ids = store.allCategories().map((c) => c.id);
+    cats = [...cats].sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
+  }
+  if (step.step === 'complement' && !cats.length) return { step: 'done', cats: [] };
+  return { ...step, cats };
 }
 
 // ---------- Estado ----------
@@ -108,15 +70,21 @@ async function checkForUpdate() {
 }
 function reloadIfIdle() {
   if (!updatePending) return;
-  const busy = !isEmpty(sentence) || document.querySelector('dialog[open]');
+  const busy = !isEmpty(sentence) || edit.on || document.querySelector('dialog[open]');
   if (!busy || document.visibilityState === 'hidden') location.reload();
 }
 
 function render() {
   queueMicrotask(reloadIfIdle);
-  const step = currentStep(sentence);
+  if (edit.on) {
+    $('#step-title').textContent = editTitle();
+    $('#btn-back').disabled = false;
+    renderEditBoard($('#board'));
+    return;
+  }
+  const step = stepNow();
   if (openCat && !step.cats.includes(openCat)) openCat = null;
-  $('#step-title').textContent = openCat ? CAT[openCat].name : STEP_TITLES[step.step];
+  $('#step-title').textContent = openCat ? store.category(openCat).name : STEP_TITLES[step.step];
   $('#btn-back').disabled = !openCat && isEmpty(sentence);
   renderStrip();
   renderBoard(step);
@@ -138,7 +106,7 @@ function renderStrip() {
   parts.forEach((p, i) => {
     strip.append(pressable(
       h('button', { class: `chip${i >= prev ? ' new' : ''}`, 'data-i': i, ...colors(p.word.type) },
-        pictoImg(p.word.id), h('span', { class: 'label' }, p.text)),
+        pictoImg(p.word), h('span', { class: 'label' }, p.text)),
       { tap: () => speakChip(i), hold: () => openPractice([p]) },
     ));
   });
@@ -161,16 +129,16 @@ function wordTile(word, catId) {
   const on = word.id === 'no' && sentence.negated;
   return pressable(
     h('button', { class: `tile${on ? ' on' : ''}`, 'data-word': word.id, ...colors(word.type) },
-      pictoImg(word.id), h('span', { class: 'label' }, label)),
+      pictoImg(word), h('span', { class: 'label' }, label)),
     { tap: () => choose(word, catId), hold: () => openPractice([{ word, text: label }]) },
   );
 }
 
 function catTile(catId) {
-  const c = CAT[catId];
+  const c = store.category(catId);
   return pressable(
     h('button', { class: 'tile cat', 'data-cat': catId, ...colors(c.type) },
-      pictoImg(`cat:${catId}`), h('span', { class: 'label' }, c.name)),
+      catImg(c), h('span', { class: 'label' }, c.name)),
     { tap: () => { openCat = catId; say(c.name); render(); $('#board').scrollTop = 0; } },
   );
 }
@@ -188,13 +156,13 @@ function renderBoard(step) {
     return;
   }
   if (step.step === 'verb') {
-    board.append(wordTile(NEG, 'verbos'));
-    wordsIn('verbos').forEach((w) => board.append(wordTile(w, 'verbos')));
+    board.append(wordTile(store.word('no'), 'verbos'));
+    store.wordsIn('verbos').forEach((w) => board.append(wordTile(w, 'verbos')));
   } else if (step.step === 'subject') {
-    step.cats.forEach((cat) => wordsIn(cat).forEach((w) => board.append(wordTile(w, cat))));
+    step.cats.forEach((cat) => store.wordsIn(cat).forEach((w) => board.append(wordTile(w, cat))));
   } else if (openCat || step.cats.length === 1) {
     const cat = openCat || step.cats[0];
-    wordsIn(cat).forEach((w) => board.append(wordTile(w, cat)));
+    store.wordsIn(cat).forEach((w) => board.append(wordTile(w, cat)));
   } else {
     step.cats.forEach((cat) => board.append(catTile(cat)));
   }
@@ -202,14 +170,14 @@ function renderBoard(step) {
 
 function renderQuickbar() {
   const bar = $('#quickbar');
-  bar.replaceChildren(...wordsIn('rapidas').map((w) => pressable(
+  bar.replaceChildren(...store.wordsIn('rapidas').map((w) => pressable(
     h('button', { class: 'quick', 'data-word': w.id, ...colors(w.type) },
-      pictoImg(w.id), h('span', { class: 'label' }, w.text)),
+      pictoImg(w), h('span', { class: 'label' }, w.text)),
     {
-      tap: (ev) => {
+      tap: () => {
         const el = bar.querySelector(`[data-word="${w.id}"]`);
         el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-        say(w.say || w.text);
+        say(voiced(w, w.say || w.text));
         logHistory(w.say || w.text, 'quick');
       },
       hold: () => openPractice([{ word: w, text: w.say || w.text }]),
@@ -228,8 +196,8 @@ function choose(word, catId) {
   if (word.id === 'no' && wasNeg) return; // se ha quitado la negación
   const { parts, text } = built();
   const part = parts.find((p) => p.word === word || (word.id === 'no' && p.role === 'neg'));
-  const done = currentStep(sentence).step === 'done';
-  const items = [part?.text ?? word.text];
+  const done = stepNow().step === 'done';
+  const items = [voiced(word, part?.text ?? word.text)];
   if (done) { items.push(text); logHistory(text, 'sentence'); }
   say(items, { gap: 400 });
 }
@@ -246,11 +214,12 @@ function speakChip(i) {
   const p = built().parts[i];
   const chip = document.querySelector(`#strip .chip[data-i="${i}"]`);
   chip?.classList.add('speaking');
-  say(p.text).then(() => chip?.classList.remove('speaking'));
+  say(voiced(p.word, p.text)).then(() => chip?.classList.remove('speaking'));
 }
 
 function back() {
   stop();
+  if (edit.on) { editBack(); return; }
   if (openCat) openCat = null;
   else sentence = undo(sentence);
   render();
@@ -270,11 +239,13 @@ async function logHistory(text, kind) {
 // ---------- Práctica (escuchar y repetir) ----------
 const practiceDlg = $('#practice');
 let practiceWords = []; // [{ text, syllables }]
+let practiceAudio = null; // grabación propia si se practica una sola palabra o frase grabada
 
 function openPractice(parts) {
   stop();
   parts = parts.filter((p) => p.spoken !== false);
-  $('#pr-pics').replaceChildren(...parts.filter((p) => pictoUrl(p.word.id)).map((p) => pictoImg(p.word.id, p.text)));
+  $('#pr-pics').replaceChildren(...parts.filter((p) => store.imageUrl(p.word)).map((p) => pictoImg(p.word)));
+  practiceAudio = parts.length === 1 ? voiced(parts[0].word, parts[0].text) : null;
   const text = parts.map((p) => p.text).join(' ');
   const first = text.charAt(0).toUpperCase() + text.slice(1);
   practiceWords = first.split(/\s+/).filter(Boolean).map((w) => ({ text: w, syllables: syllabify(w) }));
@@ -298,7 +269,7 @@ function practice(mode, idx) {
   const full = practiceWords.map((w) => w.text).join(' ');
   const all = () => practiceWords.forEach((_, i) => document.querySelector(`#pr-words .pr-word[data-i="${i}"]`)?.classList.add('hl'));
   if (mode === 'normal' || mode === 'slow') {
-    say(full, { slow: mode === 'slow', onItem: (i) => (i < 0 ? highlight(-1) : all()) });
+    say(practiceAudio?.audio ? practiceAudio : full, { slow: mode === 'slow', onItem: (i) => (i < 0 ? highlight(-1) : all()) });
   } else if (mode === 'one') {
     say(practiceWords[idx].text, { slow: true, onItem: (i) => highlight(i < 0 ? -1 : idx) });
   } else if (mode === 'words') {
@@ -349,6 +320,7 @@ function fillSettingsForm() {
   form.elements.slowRateOut.value = `${settings.slowRate}×`;
   form.elements.patientGender.value = settings.patientGender;
   form.elements.showLabels.checked = settings.showLabels;
+  fillVocabSummary();
 }
 
 function applySettings() {
@@ -402,6 +374,64 @@ function setupHold(btn, ms, onDone) {
 
 setupHold($('#btn-settings'), 3000, () => { fillSettingsForm(); settingsDlg.showModal(); });
 
+// ---------- Vocabulario y copia de seguridad ----------
+function rerenderAll() { renderQuickbar(); render(); }
+setupEditor({ rerender: rerenderAll });
+
+function fillVocabSummary() {
+  const s = store.customSummary();
+  $('#vocab-summary').textContent = (s.added || s.edited || s.photos || s.recordings)
+    ? `Palabras añadidas: ${s.added} · cambiadas: ${s.edited} · fotos: ${s.photos} · grabaciones: ${s.recordings}`
+    : 'Vocabulario original, sin cambios.';
+}
+
+$('#btn-edit-vocab').addEventListener('click', () => {
+  settingsDlg.close();
+  stop();
+  sentence = emptySentence();
+  openCat = null;
+  enterEdit();
+});
+$('#btn-done').addEventListener('click', () => { exitEdit(); toast('Cambios guardados'); });
+
+$('#btn-export').addEventListener('click', async () => {
+  try {
+    const data = await store.exportData();
+    const name = `pictohabla-copia-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Copia de PictoHabla' }); return; } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    const a = h('a', { href: URL.createObjectURL(file), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast('Copia descargada');
+  } catch {
+    toast('No se ha podido crear la copia');
+  }
+});
+
+$('#btn-import').addEventListener('click', () => $('#import-file').click());
+$('#import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!confirm('Se sustituirán las palabras, fotos, grabaciones y ajustes de este móvil por los de la copia. ¿Continuar?')) return;
+    const saved = await store.importData(data);
+    if (saved) settings = { ...DEFAULT_SETTINGS, ...saved };
+    applySettings();
+    fillSettingsForm();
+    rerenderAll();
+    toast('Copia restaurada');
+  } catch (err) {
+    toast(err?.message?.includes('PictoHabla') ? err.message : 'El archivo no es una copia válida', 3500);
+  }
+});
+
 // ---------- Diálogos ----------
 for (const dlg of [practiceDlg, settingsDlg]) {
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
@@ -444,6 +474,7 @@ async function init() {
     // Desde la versión 2 la voz por defecto es la del sistema.
     if (saved && saved.voiceVersion !== 2) settings = { ...settings, voiceURI: null, voiceVersion: 2 };
   } catch { /* primera vez */ }
+  await store.loadStore();
   applySettings();
   renderQuickbar();
   render();

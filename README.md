@@ -15,6 +15,22 @@ tras un ictus. Permite formar frases pulsando dibujos, oírlas con voz y practic
    Mantener pulsado cualquier dibujo abre la práctica de esa palabra.
 5. **Ajustes** (cuidador): mantener pulsado ⚙︎ durante 3 segundos.
 
+## Modo cuidador: personalizar el vocabulario
+
+En **Ajustes → Vocabulario → ✏️ Editar palabras, fotos y voces** (la barra se vuelve morada):
+
+- Toca una categoría y después una palabra para cambiarla:
+  - **Foto**: hazla con la cámara, elígela de la galería o busca otro dibujo de ARASAAC (🔎 Dibujos; hace falta internet).
+  - **Texto**: cómo se dice en la frase («mi hija» → «Lucía») y, si quieres, otro texto para el botón.
+  - **🎙️ Grabar**: graba tu voz diciendo la palabra o la frase rápida. La grabación sustituye a la voz del móvil cuando se dice exactamente ese texto.
+  - **Posición** (◀ ▶), **Esconder** (el paciente no la ve), **Borrar** (las añadidas) o **Volver a la original**.
+- **＋ Añadir** crea palabras nuevas: personas (con su nombre y si es hombre o mujer; aparecen como «quién» y como persona a la que llamar o ver), acciones («jugar a las cartas»), cosas, lugares, frases rápidas…
+- **✎ Cambiar categoría**: nombre, foto, posición o esconder la categoría entera.
+- Pulsa **✓** para volver al modo del paciente.
+
+**Copia de seguridad**: *⬇️ Guardar copia* crea un archivo con todo (palabras, fotos, grabaciones y ajustes);
+guárdalo fuera del móvil. *⬆️ Restaurar copia* lo carga en este u otro móvil (sustituye lo que haya).
+
 ## Instalar en el móvil Android
 
 1. Abrir **https://ralphwitty.github.io/picto-talk/** en **Chrome**.
