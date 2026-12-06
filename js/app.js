@@ -87,7 +87,10 @@ function render() {
 
 let shownParts = 0;
 function renderStrip() {
-  const { parts } = built();
+  const { parts, text } = built();
+  const line = $('#sentence-text');
+  line.textContent = text;
+  line.hidden = !text;
   const prev = shownParts;
   shownParts = parts.length;
   const strip = $('#strip');
@@ -197,7 +200,7 @@ function choose(word, catId) {
 function speakSentence(slow = false) {
   const { text, parts } = built();
   if (!parts.length) return;
-  const chips = [...document.querySelectorAll('#strip .chip')];
+  const chips = [...document.querySelectorAll('#strip .chip'), $('#sentence-text')];
   chips.forEach((c) => c.classList.add('speaking'));
   say(text, { slow }).then(() => chips.forEach((c) => c.classList.remove('speaking')));
 }
@@ -370,6 +373,7 @@ for (const dlg of [practiceDlg, settingsDlg]) {
 // ---------- Botones de la frase ----------
 $('#btn-back').addEventListener('click', back);
 $('#btn-speak').addEventListener('click', () => speakSentence(false));
+$('#sentence-text').addEventListener('click', () => speakSentence(false));
 $('#btn-slow').addEventListener('click', () => speakSentence(true));
 $('#btn-practice').addEventListener('click', () => openPractice(built().parts));
 $('#btn-undo').addEventListener('click', () => { stop(); sentence = undo(sentence); openCat = null; render(); });

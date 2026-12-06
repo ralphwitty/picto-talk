@@ -91,6 +91,7 @@ try {
   await word('luz');
   await page.waitForTimeout(500);
   assert.ok((await page.evaluate(() => window.__spoken)).includes('¿Puedes encender la luz, por favor?'));
+  assert.equal(await page.textContent('#sentence-text'), '¿Puedes encender la luz, por favor?');
   await shot('9-peticion');
 
   // Frase rápida
