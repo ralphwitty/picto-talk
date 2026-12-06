@@ -330,7 +330,14 @@ form.addEventListener('input', async () => {
 });
 
 $('#btn-test-voice').addEventListener('click', () => {
-  say('Hola. Yo quiero beber agua.').then(updateVoiceStatus);
+  const btn = $('#btn-test-voice');
+  btn.classList.add('speaking');
+  btn.textContent = '🔊 Hablando…';
+  say('Hola. Yo quiero beber agua.').then(() => {
+    btn.classList.remove('speaking');
+    btn.textContent = '🔊 Probar voz';
+    updateVoiceStatus();
+  });
   setTimeout(updateVoiceStatus, 1500);
 });
 globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => settingsDlg.open && fillVoices());
@@ -365,6 +372,24 @@ $('#btn-slow').addEventListener('click', () => speakSentence(true));
 $('#btn-practice').addEventListener('click', () => openPractice(built().parts));
 $('#btn-undo').addEventListener('click', () => { stop(); sentence = undo(sentence); openCat = null; render(); });
 $('#btn-clear').addEventListener('click', clearSentence);
+
+// ---------- Señal visual de pulsación ----------
+// iOS Safari no aplica :active sin un manejador de touchstart, y un toque rápido
+// apenas se ve: marcamos el botón durante al menos 150 ms.
+document.addEventListener('touchstart', () => {}, { passive: true });
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  btn.classList.add('pressed');
+  const since = Date.now();
+  const release = () => {
+    setTimeout(() => btn.classList.remove('pressed'), Math.max(0, 150 - (Date.now() - since)));
+    document.removeEventListener('pointerup', release, true);
+    document.removeEventListener('pointercancel', release, true);
+  };
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+}, true);
 
 // ---------- Arranque ----------
 async function init() {

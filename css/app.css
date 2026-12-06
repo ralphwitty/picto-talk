@@ -112,7 +112,11 @@ img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
   font-size: 1.05rem; font-weight: 600; line-height: 1.15; text-align: center;
   transition: transform .08s;
 }
-.tile:active { transform: scale(.94); }
+/* Señal de pulsación en todos los botones (iOS no aplica :active por defecto) */
+button { transition: transform .08s, filter .08s; }
+button:active, button.pressed { transform: scale(.94); filter: brightness(.85); }
+#btn-test-voice.speaking { filter: none; transform: none; background: #1f6f37; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(43, 147, 72, .35); } }
 .tile img { width: var(--picto); height: var(--picto); object-fit: contain; }
 .tile.cat { background: #fff; border-style: double; border-width: 6px; }
 .tile.cat .label::after { content: " ›"; color: var(--muted); }
