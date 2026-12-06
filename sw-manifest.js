@@ -1,5 +1,5 @@
 // Generado por scripts/gen-sw-manifest.mjs — no editar a mano.
-self.VERSION = '59f81f0';
+self.VERSION = '297802d';
 self.ASSETS = [
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
