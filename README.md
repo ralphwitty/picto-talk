@@ -17,7 +17,7 @@ tras un ictus. Permite formar frases pulsando dibujos, oírlas con voz y practic
 
 ## Instalar en el móvil Android
 
-1. Abrir la dirección de la app en **Chrome** (GitHub Pages: `https://<usuario>.github.io/picto-talk/`).
+1. Abrir **https://ralphwitty.github.io/picto-talk/** en **Chrome**.
 2. Menú ⋮ → **Instalar aplicación** (o «Añadir a pantalla de inicio»).
 3. A partir de ahí funciona **sin conexión**.
 
@@ -42,6 +42,12 @@ ejecuta `npm run pictos` y `npm run build`.
 
 ## Licencias
 
-Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por
+- Código: [MIT](LICENSE).
+- Pictogramas: los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por
 Sergio Palao para [ARASAAC](https://arasaac.org), que los distribuye bajo Licencia
-Creative Commons BY-NC-SA. Uso personal, no comercial.
+Creative Commons BY-NC-SA. Uso no comercial.
+
+## Privacidad
+
+Este repositorio y la web publicada no contienen datos del paciente. Los ajustes, el historial y
+(más adelante) fotos, grabaciones y nombres de familiares se guardan solo en el móvil.
