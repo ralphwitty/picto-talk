@@ -2,7 +2,7 @@ import { WORDS, CATEGORIES, TYPES } from './data/vocab.js';
 import { PICTOS } from './data/pictos.js';
 import { emptySentence, currentStep, select, undo, build, STEP_TITLES, isEmpty } from './sentence.js';
 import { syllabify } from './syllables.js';
-import { say, stop, configureTTS, spanishVoices, ttsAvailable } from './tts.js';
+import { say, stop, configureTTS, spanishVoices, ttsAvailable, isIOS, status } from './tts.js';
 import { dbGet, dbPut } from './db.js';
 
 // ---------- Utilidades ----------
@@ -54,7 +54,7 @@ function debounced(id) {
 }
 
 // ---------- Datos ----------
-const DEFAULT_SETTINGS = { voiceURI: null, rate: 0.9, slowRate: 0.55, patientGender: 'm', showLabels: true };
+const DEFAULT_SETTINGS = { voiceURI: null, rate: 0.9, slowRate: 0.55, patientGender: 'm', showLabels: true, voiceVersion: 2 };
 let settings = { ...DEFAULT_SETTINGS };
 
 const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
@@ -278,13 +278,22 @@ const form = $('#settings-form');
 function fillVoices() {
   const sel = form.elements.voiceURI;
   const voices = spanishVoices();
-  sel.replaceChildren(...voices.map((v) =>
-    h('option', { value: v.voiceURI, selected: v.voiceURI === settings.voiceURI }, `${v.name} (${v.lang})${v.localService ? '' : ' · en línea'}`)));
-  $('#voice-hint').textContent = voices.length
-    ? (/iPhone|iPad/.test(navigator.userAgent)
-      ? 'Voz masculina de España: «Jorge». Para mejor calidad: Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español (España) → Jorge (mejorada).'
-      : 'Para una voz masculina en Android: Ajustes del móvil → Accesibilidad → Texto a voz → Google → Español (España).')
-    : ttsAvailable() ? 'No hay voces en español instaladas en este dispositivo.' : 'Este navegador no tiene síntesis de voz.';
+  sel.replaceChildren(
+    h('option', { value: '', selected: !settings.voiceURI }, 'Voz del sistema — español de España (recomendada)'),
+    ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === settings.voiceURI },
+      `${v.name} (${v.lang})${v.localService ? '' : ' · en línea'}`)));
+  $('#voice-hint').textContent = !ttsAvailable()
+    ? 'Este navegador no tiene síntesis de voz.'
+    : isIOS()
+      ? '«Voz del sistema» usa la voz elegida en Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español (España). Si acabas de descargar una voz, cierra PictoHabla del todo (desliza hacia arriba) y vuelve a abrirla.'
+      : '«Voz del sistema» usa la voz elegida en Ajustes del móvil → Accesibilidad → Texto a voz → Google → Español (España).';
+  updateVoiceStatus();
+}
+
+function updateVoiceStatus() {
+  const n = spanishVoices().length;
+  $('#voice-status').textContent = `${n} voces en español detectadas · ` +
+    (status.lastError ? `último error: ${status.lastError}` : status.spoken ? 'la voz funciona' : 'aún no ha sonado');
 }
 
 function fillSettingsForm() {
@@ -318,7 +327,10 @@ form.addEventListener('input', async () => {
   try { await dbPut('settings', settings, 'main'); } catch { /* sin almacenamiento */ }
 });
 
-$('#btn-test-voice').addEventListener('click', () => say('Hola. Yo quiero beber agua.'));
+$('#btn-test-voice').addEventListener('click', () => {
+  say('Hola. Yo quiero beber agua.').then(updateVoiceStatus);
+  setTimeout(updateVoiceStatus, 1500);
+});
 globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => settingsDlg.open && fillVoices());
 
 function setupHold(btn, ms, onDone) {
@@ -354,12 +366,20 @@ $('#btn-clear').addEventListener('click', clearSentence);
 
 // ---------- Arranque ----------
 async function init() {
-  try { settings = { ...DEFAULT_SETTINGS, ...(await dbGet('settings', 'main')) }; } catch { /* primera vez */ }
+  try {
+    const saved = await dbGet('settings', 'main');
+    settings = { ...DEFAULT_SETTINGS, ...saved };
+    // Desde la versión 2 la voz por defecto es la del sistema.
+    if (saved && saved.voiceVersion !== 2) settings = { ...settings, voiceURI: null, voiceVersion: 2 };
+  } catch { /* primera vez */ }
   applySettings();
   renderQuickbar();
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Si llega una versión nueva mientras la app está abierta, recargar para usarla.
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+    navigator.serviceWorker.register('sw.js').then((reg) => reg.update()).catch(() => {});
   }
   navigator.storage?.persist?.(); // que Android no borre los datos para liberar espacio
 }

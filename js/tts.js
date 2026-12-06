@@ -1,74 +1,74 @@
 // Voz: síntesis del sistema (Web Speech API) y grabaciones propias.
+//
+// Notas de compatibilidad:
+// - iOS Safari solo habla si la primera locución se lanza dentro del toque del usuario,
+//   así que hablamos de forma síncrona siempre que no haya nada que cancelar.
+// - iOS pierde la locución si se llama a speak() justo después de cancel(): solo
+//   cancelamos si algo suena y, en ese caso, esperamos un momento.
+// - voiceURI null = «voz del sistema»: solo se indica el idioma y el sistema usa la voz
+//   configurada para español de España (útil si una voz descargada no aparece en la lista).
 
 const synth = globalThis.speechSynthesis;
-let opts = { voiceURI: null, rate: 0.9, lang: 'es-ES' };
-let voice = null;
+const IS_IOS = /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent ?? '') ||
+  (globalThis.navigator?.platform === 'MacIntel' && globalThis.navigator?.maxTouchPoints > 1);
+
+let opts = { voiceURI: null, rate: 0.9, slowRate: 0.55, lang: 'es-ES' };
 let run = 0; // identifica la secuencia en curso para poder interrumpirla
 let currentAudio = null;
+const alive = new Set(); // evita que Safari libere la locución antes de terminar
 
+export const status = { lastError: null, spoken: 0 };
 export const ttsAvailable = () => !!synth;
+export const isIOS = () => IS_IOS;
+
+const norm = (lang) => lang.toLowerCase().replace('_', '-');
 
 /** Voces en español, primero las de España y las locales (offline). */
 export function spanishVoices() {
   if (!synth) return [];
   return synth.getVoices()
-    .filter((v) => v.lang.toLowerCase().startsWith('es'))
-    .sort((a, b) =>
-      (b.lang.toLowerCase().replace('_', '-') === 'es-es') - (a.lang.toLowerCase().replace('_', '-') === 'es-es') ||
-      b.localService - a.localService);
+    .filter((v) => norm(v.lang).startsWith('es'))
+    .sort((a, b) => (norm(b.lang) === 'es-es') - (norm(a.lang) === 'es-es') ||
+      b.localService - a.localService || a.name.localeCompare(b.name));
 }
 
-// Voces de fantasía de iOS/macOS que no deben elegirse por defecto.
-const NOVELTY = /eddy|flo|grandma|grandpa|rocko|reed|sandy|shelley|abuel|bells|bubbles|jester|organ|whisper|zarvox|trinoids|superstar|boing|bad news|good news|wobble|cellos/i;
-// Voces masculinas de España conocidas (iOS: Jorge; Google: x-eed, x-eee…).
-const MALE_ES = /jorge|pablo|álvaro|alvaro|enrique|male|hombre|x-eed|x-eee/i;
-
-function pickVoice() {
-  const voices = spanishVoices();
-  const isEs = (v) => v.lang.toLowerCase().replace('_', '-') === 'es-es';
-  const quality = (v) => (/premium|mejorad|enhanced/i.test(v.name) ? 1 : 0);
-  const ranked = voices.filter((v) => !NOVELTY.test(v.name))
-    .sort((a, b) => isEs(b) - isEs(a) || MALE_ES.test(b.name) - MALE_ES.test(a.name) || quality(b) - quality(a));
-  voice = voices.find((v) => v.voiceURI === opts.voiceURI) || ranked[0] || voices[0] || null;
+/** Voz elegida, buscada en la lista actual (los objetos antiguos pueden quedar inválidos). */
+function currentVoice() {
+  if (!opts.voiceURI) return null;
+  return synth.getVoices().find((v) => v.voiceURI === opts.voiceURI) || null;
 }
-
-// iOS solo permite hablar si la primera locución nace de un toque: se «desbloquea» al primer toque.
-function unlock() {
-  if (!synth) return;
-  const u = new SpeechSynthesisUtterance(' ');
-  u.volume = 0;
-  synth.speak(u);
-}
-if (synth && globalThis.document) document.addEventListener('click', unlock, { once: true, capture: true });
 
 export function configureTTS(newOpts) {
   opts = { ...opts, ...newOpts };
-  pickVoice();
 }
 
-if (synth) {
-  pickVoice();
-  synth.addEventListener?.('voiceschanged', pickVoice);
-}
-
+/** Detiene lo que suene. Devuelve true si había algo que cancelar. */
 export function stop() {
   run++;
-  synth?.cancel();
-  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  let cancelled = false;
+  if (synth && (synth.speaking || synth.pending)) { synth.cancel(); cancelled = true; }
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; cancelled = true; }
+  return cancelled;
 }
 
 function speakOne(text, rate, myRun) {
   return new Promise((resolve) => {
     if (!synth || !text || myRun !== run) return resolve();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = voice?.lang || opts.lang;
+    const voice = currentVoice();
     if (voice) u.voice = voice;
+    u.lang = voice?.lang || opts.lang;
     u.rate = rate;
+    alive.add(u);
     // Algunos navegadores no disparan «end»: tiempo máximo de seguridad.
-    const timer = setTimeout(resolve, 1500 + (text.length * 140) / rate);
-    const done = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(() => done(), 1500 + (text.length * 140) / rate);
+    function done() { clearTimeout(timer); alive.delete(u); resolve(); }
+    u.onstart = () => { status.spoken++; status.lastError = null; };
     u.onend = done;
-    u.onerror = done;
+    u.onerror = (e) => {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') status.lastError = e.error || 'desconocido';
+      done();
+    };
     synth.speak(u);
   });
 }
@@ -92,13 +92,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
  * onItem(i) se llama al empezar cada fragmento (para resaltar).
  */
 export async function say(items, { slow = false, rate, gap = 0, onItem } = {}) {
-  stop();
+  const cancelled = stop();
   const myRun = run;
-  const r = rate ?? (slow ? opts.slowRate ?? 0.55 : opts.rate);
+  const r = rate ?? (slow ? opts.slowRate : opts.rate);
   const list = Array.isArray(items) ? items : [items];
-  // Chrome Android necesita un respiro tras cancel(); en iOS hablar sin esperar
-  // mantiene la locución dentro del gesto del usuario.
-  if (synth?.speaking || synth?.pending) await wait(30);
+  if (cancelled) await wait(IS_IOS ? 150 : 40);
   for (let i = 0; i < list.length; i++) {
     if (myRun !== run) return false;
     const it = typeof list[i] === 'string' ? { text: list[i] } : list[i];
