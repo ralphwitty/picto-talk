@@ -76,7 +76,16 @@ let openCat = null; // categoría abierta en el paso actual
 const built = () => build(sentence, settings);
 
 // ---------- Render ----------
+// ---------- Actualizaciones ----------
+let updatePending = false;
+function reloadIfIdle() {
+  if (!updatePending) return;
+  const busy = !isEmpty(sentence) || document.querySelector('dialog[open]');
+  if (!busy || document.visibilityState === 'hidden') location.reload();
+}
+
 function render() {
+  queueMicrotask(reloadIfIdle);
   const step = currentStep(sentence);
   if (openCat && !step.cats.includes(openCat)) openCat = null;
   $('#step-title').textContent = openCat ? CAT[openCat].name : STEP_TITLES[step.step];
@@ -367,7 +376,7 @@ setupHold($('#btn-settings'), 3000, () => { fillSettingsForm(); settingsDlg.show
 for (const dlg of [practiceDlg, settingsDlg]) {
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // toque fuera
-  dlg.addEventListener('close', () => { stop(); highlight(-1); });
+  dlg.addEventListener('close', () => { stop(); highlight(-1); reloadIfIdle(); });
 }
 
 // ---------- Botones de la frase ----------
@@ -409,10 +418,19 @@ async function init() {
   renderQuickbar();
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    // Si llega una versión nueva mientras la app está abierta, recargar para usarla.
+    // Actualizaciones: se buscan al abrir y al volver a primer plano. La versión nueva se
+    // aplica recargando, pero nunca a mitad de una frase ni con una ventana abierta.
     const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
-    navigator.serviceWorker.register('sw.js').then((reg) => reg.update()).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) { updatePending = true; reloadIfIdle(); }
+    });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        else reloadIfIdle();
+      });
+    }).catch(() => {});
   }
   navigator.storage?.persist?.(); // que Android no borre los datos para liberar espacio
 }
